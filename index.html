@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahalle Bakım Ağı — Serdivan Kemalpaşa</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Üst Menü -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#" class="wordmark">
+        <span class="wordmark-main">Mahalle Bakım Ağı</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Ana menü">
+        <a href="#dostlar">Yuva Bekleyenler</a>
+        <a href="#komsular">Gönüllü Komşular</a>
+        <a href="#acil">Klinikler & Acil</a>
+        <button type="button" id="openSurveyNavBtn">Geri Bildirim</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="navVolunteerBtn">Gönüllü Ol</button>
+        <a href="#acil" class="btn btn-accent btn-sm">Acil Bildir</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Canlı & Etkileşimli Asimetrik Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1 class="hero-title">
+          Bir dost sahiplen,<br /><em>mahallen</em> arkanda.
+        </h1>
+
+        <!-- Anlık Sokak Kontrol Aracı -->
+        <div class="street-checker">
+          <div class="checker-label">
+            <span>Sokağındaki aktif desteği hemen gör</span>
+            <span>Kemalpaşa Mah.</span>
+          </div>
+          <div class="checker-pills" id="heroStreetPills">
+            <button type="button" class="street-chip active" data-hero-street="Bağlar Caddesi">Bağlar Cad.</button>
+            <button type="button" class="street-chip" data-hero-street="Medeniyet Bulvarı">Medeniyet Bul.</button>
+            <button type="button" class="street-chip" data-hero-street="Üniversite Caddesi">Üniversite Cad.</button>
+            <button type="button" class="street-chip" data-hero-street="14. Sokak">14. Sokak</button>
+            <button type="button" class="street-chip" data-hero-street="Kemalpaşa Parkı Çevresi">Park Çevresi</button>
+          </div>
+          <div class="checker-result" id="heroStreetResult">
+            <!-- JS ile dinamik güncellenir -->
+          </div>
+        </div>
+
+        <div class="hero-cta-row">
+          <div class="hero-actions">
+            <a href="#dostlar" class="btn btn-ink">Yuva Bekleyenleri Gör ↓</a>
+            <button type="button" class="btn btn-outline" id="heroVolunteerBtn">+ Gönüllü Ol</button>
+          </div>
+
+          <div class="hero-stats" aria-label="Mahalle özeti">
+            <div class="h-stat">
+              <strong id="heroPetCount">04</strong>
+              <span>Yuva Bekleyen</span>
+            </div>
+            <div class="h-stat">
+              <strong id="heroVolCount">22</strong>
+              <span>Komşu</span>
+            </div>
+            <div class="h-stat">
+              <strong>03</strong>
+              <span>Klinik</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etkileşimli Canlı Dost Vitrini -->
+      <div class="hero-showcase">
+        <div class="showcase-photo">
+          <img id="showcaseImg" src="assets/pet-pamuk-real.jpg" alt="Pamuk" />
+          <div class="showcase-overlay">
+            <div>
+              <div class="showcase-name" id="showcaseName">Pamuk</div>
+              <div class="showcase-meta" id="showcaseMeta">SKR-104 · 1,5 yaş · Dişi · 14 kg</div>
+            </div>
+            <button type="button" class="btn btn-accent btn-sm" id="showcaseMatchBtn">Eşleştir →</button>
+          </div>
+        </div>
+        <div class="showcase-thumbs" id="showcaseThumbs">
+          <button type="button" class="thumb-btn active" data-showcase="SKR-104">Pamuk</button>
+          <button type="button" class="thumb-btn" data-showcase="SKR-112">Tarçın</button>
+          <button type="button" class="thumb-btn" data-showcase="SKR-119">Lokum</button>
+          <button type="button" class="thumb-btn" data-showcase="SKR-125">Zeytin</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 · YUVA BEKLEYENLER -->
+  <section class="ed-section" id="dostlar">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Yuva <em>bekleyenler</em></h2>
+        </div>
+      </div>
+
+      <div class="tab-line" id="petFilters">
+        <button type="button" class="tab-line-btn active" data-filter="all">Tümü</button>
+        <button type="button" class="tab-line-btn" data-filter="dog">Köpekler</button>
+        <button type="button" class="tab-line-btn" data-filter="cat">Kediler</button>
+        <button type="button" class="tab-line-btn" data-filter="beginner">İlk kez sahiplenecekler</button>
+        <span class="tab-line-note">Anlaşmalı kliniklerde ilk muayene ücretsiz.</span>
+      </div>
+
+      <div class="pets-gallery" id="petsGrid"></div>
+    </div>
+  </section>
+
+  <!-- 02 · GÖNÜLLÜ KOMŞULAR -->
+  <section class="ed-section" id="komsular">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Kemalpaşa <em>komşuları</em></h2>
+        </div>
+        <button type="button" class="btn btn-ink" id="openVolunteerBtn">+ Gönüllü olarak katıl</button>
+      </div>
+
+      <div class="tab-line" id="streetFilters" style="margin-bottom: 18px;">
+        <button type="button" class="tab-line-btn active" data-street="all">Tüm Sokaklar</button>
+        <button type="button" class="tab-line-btn" data-street="Bağlar Caddesi">Bağlar Cad.</button>
+        <button type="button" class="tab-line-btn" data-street="Medeniyet Bulvarı">Medeniyet Bul.</button>
+        <button type="button" class="tab-line-btn" data-street="Üniversite Caddesi">Üniversite Cad.</button>
+        <button type="button" class="tab-line-btn" data-street="14. Sokak">14. Sokak</button>
+        <button type="button" class="tab-line-btn" data-street="Kemalpaşa Parkı Çevresi">Park Çevresi</button>
+      </div>
+
+      <div class="street-bar" id="streetClinicBanner"></div>
+
+      <div class="ledger-table">
+        <div class="ledger-row ledger-row-head" aria-hidden="true">
+          <span>Komşu</span>
+          <span>Sokak</span>
+          <span>Destek Alanı</span>
+          <span>Müsaitlik</span>
+          <span></span>
+        </div>
+        <div id="volunteersGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · KOYU ZÜMRÜT ACİL & KLİNİKLER BANDI -->
+  <section class="emergency-band" id="acil">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Acil <em>koordinasyon</em></h2>
+        </div>
+      </div>
+
+      <div class="emergency-split">
+        <div class="sos-panel">
+          <p class="sos-lead">
+            Beklenmedik bir sağlık sorunu ya da acil gözetim gerektiğinde gönderin; nöbetçi kliniğe ön bilgi gider, yakınınızdaki komşulara bildirim düşer.
+          </p>
+
+          <form id="sosForm">
+            <div class="form-group">
+              <label for="sosType">Durum</label>
+              <select id="sosType" class="form-control" required>
+                <option value="Ani sağlık sorunu">Ani sağlık sorunu (ateş, kusma, halsizlik)</option>
+                <option value="Yaralanma / ilk müdahale">Yaralanma veya acil müdahale</option>
+                <option value="Acil geçici gözetim">Acil geçici gözetim (ani şehir dışı / hastane)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sosStreet">Sokak</label>
+              <select id="sosStreet" class="form-control" required>
+                <option value="Bağlar Caddesi">Bağlar Caddesi</option>
+                <option value="Medeniyet Bulvarı">Medeniyet Bulvarı</option>
+                <option value="Üniversite Caddesi">Üniversite Caddesi</option>
+                <option value="14. Sokak">14. Sokak</option>
+                <option value="Kemalpaşa Parkı Çevresi">Kemalpaşa Parkı Çevresi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sosNote">Kısa not (isteğe bağlı)</label>
+              <input type="text" id="sosNote" class="form-control" placeholder="Örn: Ön patisine basamıyor, kliniğe araç desteği lazım." />
+            </div>
+            <button type="submit" class="btn btn-accent btn-block">Nöbetçi Kliniğe ve Komşulara Bildir</button>
+          </form>
+
+          <div class="sos-live" id="sosActiveBox" aria-live="polite">
+            <strong style="color: var(--accent);">Bildirim iletildi</strong>
+            <div id="sosResultText" style="font-size: 13.5px; margin-top: 4px;"></div>
+            <ol>
+              <li><strong>Serdivan Pati Veteriner Kliniği</strong> ön bilgiyi aldı, bekliyor.</li>
+              <li>Yakınındaki <strong>3 gönüllü komşuya</strong> konum bildirimi gönderildi.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="clinic-list">
+          <article class="clinic-item live-card">
+            <div class="clinic-head">
+              <h3>Serdivan Pati Veteriner Kliniği</h3>
+              <span class="clinic-status live"><span class="pulse-dot"></span> Şu an nöbetçi</span>
+            </div>
+            <p class="clinic-addr">Kemalpaşa Mah. Bağlar Cad. No: 42 · Yürüyerek 4 dk</p>
+            <div class="clinic-tags">İlk muayene ücretsiz · Acil indirimli · Ücretsiz danışma</div>
+          </article>
+
+          <article class="clinic-item">
+            <div class="clinic-head">
+              <h3>Kemalpaşa Dost Veteriner</h3>
+              <span class="clinic-status">Hafta içi 09.00–20.00</span>
+            </div>
+            <p class="clinic-addr">Medeniyet Bulvarı · Serdivan</p>
+            <div class="clinic-tags">İlk muayene ücretsiz · Aşı ve bakım takibi</div>
+          </article>
+
+          <article class="clinic-item">
+            <div class="clinic-head">
+              <h3>Yeşil Vadi Veteriner Kliniği</h3>
+              <span class="clinic-status">Hafta sonu nöbetçi</span>
+            </div>
+            <p class="clinic-addr">Üniversite Cad. Girişi · Yoğunlukta yedek klinik</p>
+            <div class="clinic-tags">Ücretsiz danışma · İndirimli acil müdahale</div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Alt Bilgi -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-partners">
+        Sakarya Geçici Hayvan Bakımevi · Kemalpaşa Muhtarlığı · Anlaşmalı Klinikler
+      </div>
+      <button type="button" class="link-arrow" id="openSurveyFooterBtn">Süreç hakkında geri bildirim gönder →</button>
+    </div>
+  </footer>
+
+  <!-- Modal 1: Sahiplen & Komşu Seç -->
+  <div class="modal-backdrop" id="adoptModal" role="dialog" aria-modal="true" aria-labelledby="adoptModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="adoptModalTitle">Komşu eşleşmesi</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Kapat">&times;</button>
+      </div>
+      <form id="adoptForm">
+        <input type="hidden" id="adoptPetId" />
+        <div class="form-group">
+          <label for="adopterName">Adın soyadın</label>
+          <input type="text" id="adopterName" class="form-control" placeholder="Örn: Zeynep Kaya" required />
+        </div>
+        <div class="form-group">
+          <label for="adopterStreet">Hangi sokakta oturuyorsun?</label>
+          <select id="adopterStreet" class="form-control">
+            <option value="Bağlar Caddesi">Bağlar Caddesi</option>
+            <option value="Medeniyet Bulvarı">Medeniyet Bulvarı</option>
+            <option value="Üniversite Caddesi">Üniversite Caddesi</option>
+            <option value="14. Sokak">14. Sokak</option>
+            <option value="Kemalpaşa Parkı Çevresi">Kemalpaşa Parkı Çevresi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="adopterNeed">En çok hangi konuda destek gerekir?</label>
+          <select id="adopterNeed" class="form-control">
+            <option value="Gezdirme">Yoğun günlerde yürüyüş desteği</option>
+            <option value="Geçici Gözetim">Şehir dışına çıkınca kısa süreli gözetim</option>
+            <option value="Besleme">Gün içi mama ve su kontrolü</option>
+            <option value="Acil Destek">Acil sağlık durumlarında destek</option>
+          </select>
+        </div>
+        <div class="match-box" id="matchPreview"></div>
+        <button type="submit" class="btn btn-ink btn-block">Eşleşmeyi Onayla</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Gönüllü Ol -->
+  <div class="modal-backdrop" id="volunteerModal" role="dialog" aria-modal="true" aria-labelledby="volunteerModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="volunteerModalTitle">Gönüllü komşu ol</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Kapat">&times;</button>
+      </div>
+      <form id="volunteerForm">
+        <div class="form-group">
+          <label for="volName">Adın soyadın</label>
+          <input type="text" id="volName" class="form-control" placeholder="Örn: Mert Aydın" required />
+        </div>
+        <div class="form-group">
+          <label for="volStreet">Sokağın</label>
+          <select id="volStreet" class="form-control">
+            <option value="Bağlar Caddesi">Bağlar Caddesi</option>
+            <option value="Medeniyet Bulvarı">Medeniyet Bulvarı</option>
+            <option value="Üniversite Caddesi">Üniversite Caddesi</option>
+            <option value="14. Sokak">14. Sokak</option>
+            <option value="Kemalpaşa Parkı Çevresi">Kemalpaşa Parkı Çevresi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Destek alanları</label>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" name="volSupport" value="Gezdirme" checked /> Gezdirme</label>
+            <label class="check-item"><input type="checkbox" name="volSupport" value="Besleme" checked /> Besleme</label>
+            <label class="check-item"><input type="checkbox" name="volSupport" value="Geçici Gözetim" /> Geçici gözetim</label>
+            <label class="check-item"><input type="checkbox" name="volSupport" value="Acil Destek" /> Acil destek</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Müsait Günler ve Saat Aralığı</label>
+          <div class="day-picker" id="volDays">
+            <label class="day-pill"><input type="checkbox" name="volDay" value="Pzt" checked />Pzt</label>
+            <label class="day-pill"><input type="checkbox" name="volDay" value="Sal" checked />Sal</label>
+            <label class="day-pill"><input type="checkbox" name="volDay" value="Çar" checked />Çar</label>
+            <label class="day-pill"><input type="checkbox" name="volDay" value="Per" checked />Per</label>
+            <label class="day-pill"><input type="checkbox" name="volDay" value="Cum" checked />Cum</label>
+            <label class="day-pill"><input type="checkbox" name="volDay" value="Cmt" />Cmt</label>
+            <label class="day-pill"><input type="checkbox" name="volDay" value="Paz" />Paz</label>
+          </div>
+          <div class="time-range-grid">
+            <input type="time" id="volStartTime" class="form-control" value="18:00" aria-label="Başlangıç saati" required />
+            <span class="time-sep">–</span>
+            <input type="time" id="volEndTime" class="form-control" value="21:00" aria-label="Bitiş saati" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-ink btn-block">Listeye Katıl</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Destek İste -->
+  <div class="modal-backdrop" id="careRequestModal" role="dialog" aria-modal="true" aria-labelledby="careRequestTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="careRequestTitle">Komşudan destek iste</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Kapat">&times;</button>
+      </div>
+      <form id="careRequestForm">
+        <input type="hidden" id="careVolName" />
+        <p id="careRequestIntro" style="font-size: 14px; color: var(--muted); margin-top: 0;"></p>
+        <div class="form-group">
+          <label for="careType">Destek türü</label>
+          <select id="careType" class="form-control">
+            <option value="Akşam yürüyüşü (30 dk)">Akşam yürüyüşü (30 dk)</option>
+            <option value="Gün içi mama ve su kontrolü">Gün içi mama ve su kontrolü</option>
+            <option value="Hafta sonu geçici gözetim">Hafta sonu geçici gözetim</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tarih ve Saat</label>
+          <div class="datetime-grid">
+            <input type="date" id="careDate" class="form-control" aria-label="Tarih" required />
+            <input type="time" id="careTime" class="form-control" value="18:30" aria-label="Saat" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-ink btn-block">İsteği Gönder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Geri Bildirim -->
+  <div class="modal-backdrop" id="surveyModal" role="dialog" aria-modal="true" aria-labelledby="surveyModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="surveyModalTitle">Süreç nasıl gidiyor?</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Kapat">&times;</button>
+      </div>
+      <form id="surveyForm">
+        <div class="form-group">
+          <label for="surveyAnxiety">1. Komşu desteği günlük bakımını kolaylaştırdı mı?</label>
+          <select id="surveyAnxiety" class="form-control">
+            <option value="Evet">Evet, içim çok daha rahat</option>
+            <option value="Kısmen">Kısmen yardımcı oldu</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="surveyComm">2. Eşleştiğin komşunla iletişim nasıl?</label>
+          <select id="surveyComm" class="form-control">
+            <option value="İyi">Sorunsuz, düzenli haberleşiyoruz</option>
+            <option value="Yeniden eşleştirme istiyorum">Saatlerimiz uyuşmadı, yeni komşu eşleşmesi istiyorum</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="surveyVet">3. Ücretsiz ilk muayeneyi yaptırdın mı?</label>
+          <select id="surveyVet" class="form-control">
+            <option value="Evet">Evet, yaptırdım</option>
+            <option value="Randevu alındı">Bu hafta gideceğim</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-ink btn-block">Gönder</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
