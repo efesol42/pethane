@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahalle Bakım Ağı — QR Proje Afişi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f7f4ec;
+      --surface: #ffffff;
+      --ink: #141413;
+      --muted: #57554e;
+      --rule: #d5cfc2;
+      --forest: #0f3d2e;
+      --accent: #d94426;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e5e1d6;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .poster-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    /* A4 oranlı yüksek kaliteli afiş çerçevesi (1240 x 1754 oranında ölçeklenir) */
+    .poster {
+      width: 900px;
+      height: 1272px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 14px 14px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Üst Koyu Zümrüt Başlık Bandı */
+    .poster-top {
+      background: var(--forest);
+      color: #f7f4ec;
+      padding: 40px 56px 54px;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a9d6c2;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 28px;
+    }
+
+    .poster-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: 86px;
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+      color: #ffffff;
+    }
+
+    .poster-title em {
+      font-style: italic;
+      color: #f4977b;
+    }
+
+    .poster-sub {
+      font-size: 20px;
+      line-height: 1.45;
+      color: rgba(247, 244, 236, 0.88);
+      margin: 0;
+      max-width: 680px;
+      font-weight: 500;
+    }
+
+    /* Merkez QR Kod Sahnesi */
+    .poster-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 56px;
+      background-image:
+        linear-gradient(rgba(20, 20, 19, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 20, 19, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      position: relative;
+    }
+
+    .qr-frame {
+      background: var(--surface);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 12px 12px 0 var(--ink);
+      padding: 30px 34px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .qr-tag {
+      position: absolute;
+      top: -18px;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      padding: 5px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .qr-viewfinder {
+      position: relative;
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .qr-viewfinder::before,
+    .qr-viewfinder::after,
+    .qr-corners::before,
+    .qr-corners::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--forest);
+      border-style: solid;
+    }
+
+    .qr-viewfinder::before { top: 0; left: 0; border-width: 4px 0 0 4px; }
+    .qr-viewfinder::after { top: 0; right: 0; border-width: 4px 4px 0 0; }
+    .qr-corners::before { bottom: 0; left: 0; border-width: 0 0 4px 4px; }
+    .qr-corners::after { bottom: 0; right: 0; border-width: 0 4px 4px 0; }
+
+    .qr-img {
+      width: 340px;
+      height: 340px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .qr-caption {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .qr-caption strong {
+      display: block;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .qr-url {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--forest);
+      background: #e6f2ec;
+      border: 1.5px solid var(--forest);
+      padding: 5px 14px;
+      border-radius: 4px;
+    }
+
+    /* Alt 3'lü Özellik Şeridi + Paydaşlar */
+    .poster-bottom {
+      background: var(--paper);
+      border-top: 3px solid var(--ink);
+      padding: 30px 56px 32px;
+    }
+
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1.5px solid var(--rule);
+      margin-bottom: 20px;
+    }
+
+    .hl-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .hl-item h3 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.05;
+      margin: 0 0 6px;
+    }
+
+    .hl-item p {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .poster-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .poster-foot strong {
+      color: var(--ink);
+    }
+
+    @media print {
+      body { background: #fff; }
+      .poster-wrap { padding: 0; }
+      .poster {
+        width: 210mm;
+        height: 297mm;
+        box-shadow: none;
+        border: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-wrap">
+    <main class="poster">
+      <!-- Üst Başlık -->
+      <header class="poster-top">
+        <div class="top-meta">
+          <span>Mahalle Bakım Ağı</span>
+          <span>Serdivan · Kemalpaşa Mahallesi</span>
+        </div>
+        <h1 class="poster-title">
+          Bir dost sahiplen,<br /><em>mahallen</em> arkanda.
+        </h1>
+        <p class="poster-sub">
+          Kemalpaşa’da gönüllü komşular ve anlaşmalı veteriner klinikleriyle güvenli sahiplendirme ve günlük bakım dayanışması.
+        </p>
+      </header>
+
+      <!-- Merkez QR Çerçevesi -->
+      <section class="poster-center">
+        <div class="qr-frame">
+          <span class="qr-tag">Kameranı Okut · Canlı Demo</span>
+          <div class="qr-viewfinder">
+            <div class="qr-corners">
+              <img class="qr-img" src="qr-mahalle-bakim-agi.png" alt="Mahalle Bakım Ağı QR Kodu" />
+            </div>
+          </div>
+          <div class="qr-caption">
+            <strong>Siteyi telefondan hemen aç</strong>
+            <span class="qr-url">efesol42.github.io/pethane</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Alt Bilgi Şeridi -->
+      <footer class="poster-bottom">
+        <div class="highlights">
+          <div class="hl-item">
+            <div class="hl-num">01 / BARINAK</div>
+            <h3>Güvenli sahiplendirme</h3>
+            <p>Sakarya bakımevinden dostunu seç, kendi sokağındaki gönüllü komşularla eşleş.</p>
+          </div>
+          <div class="hl-item">
+            <div class="hl-num">02 / KOMŞULAR</div>
+            <h3>Paylaşılan bakım</h3>
+            <p>Yoğun günlerde yürüyüş, günlük mama ve seyahatlerde geçici gözetim desteği.</p>
+          </div>
+          <div class="hl-item">
+            <div class="hl-num">03 / KLİNİKLER</div>
+            <h3>Ücretsiz ilk muayene</h3>
+            <p>Anlaşmalı veteriner kliniklerinde ücretsiz ilk kontrol ve nöbetçi acil destek.</p>
+          </div>
+        </div>
+
+        <div class="poster-foot">
+          <span>Sakarya Bakımevi · Kemalpaşa Muhtarlığı · Anlaşmalı Klinikler</span>
+          <strong>Nisa Nur Ceren & Şevval Döner</strong>
+        </div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,17 +1,17 @@
-// Mahalle Bakım Ağı — Canlı & Etkileşimli Uygulama Mantığı
+// Mahalle Bakım Ağı — Mobil Kart Tabanlı Uygulama Mantığı
 const state = {
+  activeModule: null, // null = 3-card home showcase, or 'pets' | 'volunteers' | 'emergency'
   volunteersCount: 22,
-  heroStreet: 'Bağlar Caddesi',
-  showcasePetId: 'SKR-104',
+  matchedCount: 12,
   petFilter: 'all',
   streetFilter: 'all',
   favorites: new Set(),
   streetClinic: {
     all: 'Kemalpaşa genelinde 3 anlaşmalı klinik nöbetleşe hizmet veriyor',
-    'Bağlar Caddesi': 'Serdivan Pati Veteriner (yürüyerek 4 dk · nöbetçi)',
-    'Medeniyet Bulvarı': 'Kemalpaşa Dost Veteriner (yürüyerek 3 dk)',
-    'Üniversite Caddesi': 'Yeşil Vadi Veteriner (yürüyerek 5 dk)',
-    '14. Sokak': 'Serdivan Pati Veteriner (6 dk · nöbetçi)',
+    'Bağlar Caddesi': 'En yakın nöbetçi: Serdivan Pati Veteriner (4 dk)',
+    'Medeniyet Bulvarı': 'En yakın klinik: Kemalpaşa Dost Veteriner (3 dk)',
+    'Üniversite Caddesi': 'En yakın klinik: Yeşil Vadi Veteriner (5 dk)',
+    '14. Sokak': 'En yakın nöbetçi: Serdivan Pati Veteriner (6 dk)',
     'Kemalpaşa Parkı Çevresi': 'Kemalpaşa Dost Veteriner (5 dk · akşam yürüyüş hattı)'
   },
   pets: [
@@ -23,7 +23,6 @@ const state = {
       age: '1,5 yaş · Dişi · 14 kg',
       image: 'assets/pet-pamuk-real.jpg',
       desc: 'Tasmaya alışkın, sakin ve yürüyüşü çok seviyor. Apartman hayatına çabuk uyum sağlıyor.',
-      tags: 'Aşıları tam · Kısırlaştırıldı',
       matched: false,
       matchInfo: null
     },
@@ -35,7 +34,6 @@ const state = {
       age: '1 yaş · Erkek · 4 kg',
       image: 'assets/pet-tarcin-real.jpg',
       desc: 'Kum eğitimi tam, kendi halinde ve uysal. Evde sakin bir arkadaş arayanlara çok uygun.',
-      tags: 'Parazit aşılı · Kısırlaştırıldı',
       matched: false,
       matchInfo: null
     },
@@ -47,7 +45,6 @@ const state = {
       age: '7 aylık · Erkek · 8 kg',
       image: 'assets/pet-lokum-real.jpg',
       desc: 'Oyunu ve parkı çok seven enerjik bir yavru. Sabah-akşam kısa yürüyüşlerle hemen yoruluyor.',
-      tags: 'Karma aşılı · Çocuklarla uyumlu',
       matched: false,
       matchInfo: null
     },
@@ -59,7 +56,6 @@ const state = {
       age: '2 yaş · Dişi · 3,8 kg',
       image: 'assets/pet-zeytin-real.jpg',
       desc: 'Sessiz, sevilmeyi seven ve insanlara hemen ısınan bir kedi. İlk kez sahiplenecekler için birebir.',
-      tags: 'Aşıları tam · İlk muayene ücretsiz',
       matched: false,
       matchInfo: null
     }
@@ -68,6 +64,7 @@ const state = {
     {
       id: 1,
       name: 'Ayşe Yılmaz',
+      initials: 'AY',
       street: 'Bağlar Caddesi',
       supports: ['Gezdirme', 'Besleme', 'Acil Destek'],
       availability: 'Pzt–Cum · 17:30–21:00'
@@ -75,6 +72,7 @@ const state = {
     {
       id: 2,
       name: 'Emre Karahan',
+      initials: 'EK',
       street: 'Medeniyet Bulvarı',
       supports: ['Gezdirme', 'Geçici Gözetim'],
       availability: 'Her gün · 08:00–10:30'
@@ -82,6 +80,7 @@ const state = {
     {
       id: 3,
       name: 'Selin Demirtaş',
+      initials: 'SD',
       street: 'Üniversite Caddesi',
       supports: ['Besleme', 'Geçici Gözetim', 'Acil Destek'],
       availability: 'Pzt–Cum · 10:00–18:00'
@@ -89,6 +88,7 @@ const state = {
     {
       id: 4,
       name: 'Murat Özkan',
+      initials: 'MÖ',
       street: '14. Sokak',
       supports: ['Gezdirme', 'Acil Destek'],
       availability: 'Pzt–Paz · 19:00–22:30'
@@ -96,6 +96,7 @@ const state = {
     {
       id: 5,
       name: 'Elif Çelik',
+      initials: 'EÇ',
       street: 'Kemalpaşa Parkı Çevresi',
       supports: ['Besleme', 'Gezdirme'],
       availability: 'Her gün · 18:00–20:00'
@@ -103,6 +104,7 @@ const state = {
     {
       id: 6,
       name: 'Burak Arslan',
+      initials: 'BA',
       street: 'Bağlar Caddesi',
       supports: ['Geçici Gözetim', 'Besleme'],
       availability: 'Cmt, Paz · 09:00–20:00'
@@ -110,10 +112,12 @@ const state = {
   ]
 };
 
+const homeStage = document.getElementById('homeStage');
+const moduleStage = document.getElementById('moduleStage');
+const mobileDeckNav = document.getElementById('mobileDeckNav');
 const petsGrid = document.getElementById('petsGrid');
 const volunteersGrid = document.getElementById('volunteersGrid');
 const streetClinicBanner = document.getElementById('streetClinicBanner');
-const heroStreetResult = document.getElementById('heroStreetResult');
 const toastEl = document.getElementById('toast');
 
 let toastTimer = null;
@@ -127,68 +131,99 @@ function showToast(msg) {
 
 function renderCounters() {
   const availablePets = state.pets.filter((p) => !p.matched).length;
-  document.getElementById('heroPetCount').textContent = String(availablePets).padStart(2, '0');
-  document.getElementById('heroVolCount').textContent = String(state.volunteersCount).padStart(2, '0');
+  const petStr = String(availablePets).padStart(2, '0');
+  const volStr = `${state.volunteersCount}+`;
+  document.getElementById('cardPetCount').textContent = petStr;
+  document.getElementById('cardMatchCount').textContent = `${state.matchedCount}+`;
+  document.getElementById('cardVolCount').textContent = volStr;
+  const heroPetStat = document.getElementById('heroPetStat');
+  const heroVolStat = document.getElementById('heroVolStat');
+  if (heroPetStat) heroPetStat.textContent = petStr;
+  if (heroVolStat) heroVolStat.textContent = volStr;
 }
 
-// Interactive Hero Street Checker
-function renderHeroStreet() {
-  const street = state.heroStreet;
-  const vols = state.volunteers.filter((v) => v.street === street);
-  const clinic = state.streetClinic[street];
+// Navigation between Home 3-Card Deck & Active Module Screen (Smooth Transitions)
+let navTimer = null;
 
-  heroStreetResult.innerHTML = `
-    <div>
-      <strong>${vols.length} gönüllü komşu hazır</strong> · ${clinic}
-    </div>
-    <button type="button" class="link-arrow" id="heroJumpStreetBtn" style="font-size: 13px;">Komşuları gör →</button>
-  `;
+function openModule(name) {
+  clearTimeout(navTimer);
+  const comingFromHome = !state.activeModule;
+  const switchingModules = state.activeModule && state.activeModule !== name;
+  state.activeModule = name;
 
-  document.getElementById('heroJumpStreetBtn').addEventListener('click', () => {
-    state.streetFilter = street;
-    document.querySelectorAll('#streetFilters .tab-line-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.street === street);
+  const activateTarget = () => {
+    homeStage.classList.add('hidden');
+    homeStage.classList.remove('stage-leaving', 'stage-entering');
+    mobileDeckNav.style.display = 'none';
+    moduleStage.classList.add('active');
+    moduleStage.classList.remove('stage-leaving');
+
+    ['pets', 'volunteers', 'emergency'].forEach((key) => {
+      const el = document.getElementById(`screen-${key}`);
+      el.classList.remove('screen-enter');
+      if (key === name) {
+        el.style.display = 'block';
+        void el.offsetWidth;
+        el.classList.add('screen-enter');
+      } else {
+        el.style.display = 'none';
+      }
     });
-    renderVolunteers();
-    document.getElementById('komsular').scrollIntoView({ behavior: 'smooth' });
+
+    if (name === 'pets') renderPets();
+    if (name === 'volunteers') renderVolunteers();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (comingFromHome) {
+    homeStage.classList.add('stage-leaving');
+    navTimer = setTimeout(activateTarget, 170);
+  } else if (switchingModules) {
+    activateTarget();
+  } else {
+    activateTarget();
+  }
+}
+
+function goHome() {
+  if (!state.activeModule) return;
+  clearTimeout(navTimer);
+  state.activeModule = null;
+  moduleStage.classList.add('stage-leaving');
+
+  navTimer = setTimeout(() => {
+    moduleStage.classList.remove('active', 'stage-leaving');
+    homeStage.classList.remove('hidden', 'stage-leaving');
+    homeStage.classList.remove('stage-entering');
+    void homeStage.offsetWidth;
+    homeStage.classList.add('stage-entering');
+    mobileDeckNav.style.display = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 170);
+}
+
+document.querySelectorAll('[data-open-module]').forEach((btn) => {
+  btn.addEventListener('click', () => openModule(btn.dataset.openModule));
+});
+
+document.querySelectorAll('[data-back-home]').forEach((btn) => {
+  btn.addEventListener('click', goHome);
+});
+
+document.getElementById('brandHomeBtn').addEventListener('click', goHome);
+
+// Mobile Deck Switcher (on phone screens)
+mobileDeckNav.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-deck]');
+  if (!btn) return;
+  const key = btn.dataset.deck;
+  document.querySelectorAll('.mobile-deck-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('.phone-card').forEach((card) => {
+    card.classList.toggle('mobile-active', card.dataset.cardKey === key);
   });
-}
-
-document.getElementById('heroStreetPills').addEventListener('click', (e) => {
-  const btn = e.target.closest('.street-chip');
-  if (!btn) return;
-  document.querySelectorAll('#heroStreetPills .street-chip').forEach((b) => b.classList.remove('active'));
-  btn.classList.add('active');
-  state.heroStreet = btn.dataset.heroStreet;
-  renderHeroStreet();
 });
 
-// Interactive Hero Live Pet Showcase
-function renderShowcase() {
-  const pet = state.pets.find((p) => p.id === state.showcasePetId) || state.pets[0];
-  document.getElementById('showcaseImg').src = pet.image;
-  document.getElementById('showcaseImg').alt = pet.name;
-  document.getElementById('showcaseName').textContent = pet.name;
-  document.getElementById('showcaseMeta').textContent = `${pet.id} · ${pet.age}`;
-  const btn = document.getElementById('showcaseMatchBtn');
-  btn.textContent = pet.matched ? 'Eşleşti ✓' : 'Eşleştir →';
-  btn.disabled = pet.matched;
-}
-
-document.getElementById('showcaseThumbs').addEventListener('click', (e) => {
-  const btn = e.target.closest('.thumb-btn');
-  if (!btn) return;
-  document.querySelectorAll('#showcaseThumbs .thumb-btn').forEach((b) => b.classList.remove('active'));
-  btn.classList.add('active');
-  state.showcasePetId = btn.dataset.showcase;
-  renderShowcase();
-});
-
-document.getElementById('showcaseMatchBtn').addEventListener('click', () => {
-  openAdoptModalFor(state.showcasePetId);
-});
-
-// Pets Gallery
+// Pets Rendering
 function renderPets() {
   const filtered = state.pets.filter((pet) => {
     if (state.petFilter === 'all') return true;
@@ -197,37 +232,35 @@ function renderPets() {
   });
 
   petsGrid.innerHTML = filtered
-    .map((pet) => {
+    .map((pet, idx) => {
       const saved = state.favorites.has(pet.id);
       return `
-      <article class="pet-entry">
-        <div class="pet-frame">
+      <article class="pet-card grid-item-anim" style="animation-delay: ${idx * 45}ms;">
+        <div class="pet-photo">
           <img src="${pet.image}" alt="${pet.name}" />
-          <span class="pet-status-tag ${pet.matched ? 'matched' : ''}">${pet.matched ? 'Yuvasını buldu' : 'Yuva bekliyor'}</span>
           <button type="button" class="fav-btn ${saved ? 'saved' : ''}" data-fav-id="${pet.id}" aria-label="Favorile">
             ${saved ? '♥' : '♡'}
           </button>
         </div>
         <div class="pet-body">
-          <div class="pet-head">
+          <div class="pet-top">
             <h3 class="pet-name">${pet.name}</h3>
-            <span class="pet-id">${pet.id}</span>
+            <span class="pill-tag ${pet.matched ? 'matched' : ''}">${pet.matched ? 'Eşleşti' : pet.id}</span>
           </div>
-          <div class="pet-specs">${pet.age}</div>
-          <p class="pet-bio">${pet.desc}</p>
-          <div class="pet-tags">${pet.tags}</div>
+          <div class="pet-meta">${pet.age}</div>
+          <p class="pet-desc">${pet.desc}</p>
           ${
             pet.matched
-              ? `<div class="match-note">${pet.matchInfo.adopter} (${pet.matchInfo.street}) · Komşu: ${pet.matchInfo.neighbor}</div>`
+              ? `<div class="match-note">${pet.matchInfo.adopter} (${pet.matchInfo.street}) · ${pet.matchInfo.neighbor}</div>`
               : ''
           }
           <button
             type="button"
-            class="btn ${pet.matched ? 'btn-outline' : 'btn-ink'} btn-sm btn-block"
+            class="btn ${pet.matched ? 'btn-soft' : 'btn-dark'} btn-sm btn-block"
             data-adopt-id="${pet.id}"
             ${pet.matched ? 'disabled' : ''}
           >
-            ${pet.matched ? 'Eşleşti' : 'Sahiplen & Komşu Seç →'}
+            ${pet.matched ? 'Yuvasını Buldu' : 'Sahiplen & Komşu Seç'}
           </button>
         </div>
       </article>
@@ -237,50 +270,57 @@ function renderPets() {
 }
 
 document.getElementById('petFilters').addEventListener('click', (e) => {
-  const btn = e.target.closest('.tab-line-btn');
+  const btn = e.target.closest('.filter-chip');
   if (!btn) return;
-  document.querySelectorAll('#petFilters .tab-line-btn').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('#petFilters .filter-chip').forEach((b) => b.classList.remove('active'));
   btn.classList.add('active');
   state.petFilter = btn.dataset.filter;
   renderPets();
 });
 
-// Volunteer Ledger
+// Volunteers Rendering
 function renderVolunteers() {
   const filtered = state.volunteers.filter((v) =>
     state.streetFilter === 'all' ? true : v.street === state.streetFilter
   );
 
   const streetLabel = state.streetFilter === 'all' ? 'Tüm Kemalpaşa Sokakları' : state.streetFilter;
+  streetClinicBanner.classList.remove('banner-flash');
+  void streetClinicBanner.offsetWidth;
+  streetClinicBanner.classList.add('banner-flash');
   streetClinicBanner.innerHTML = `
-    <span><strong>${streetLabel}</strong> — ${filtered.length} gönüllü komşu</span>
-    <span style="color: var(--muted);">${state.streetClinic[state.streetFilter]}</span>
+    <span><strong>${streetLabel}</strong> · ${filtered.length} gönüllü</span>
+    <span>${state.streetClinic[state.streetFilter]}</span>
   `;
 
   volunteersGrid.innerHTML = filtered
     .map(
-      (vol) => `
-      <div class="ledger-row">
-        <div>
-          <div class="vol-name">${vol.name}</div>
-          <span class="vol-verified">✓ Muhtarlık onaylı</span>
+      (vol, idx) => `
+      <article class="vol-item grid-item-anim" style="animation-delay: ${idx * 40}ms;">
+        <div class="vol-head">
+          <div class="vol-user">
+            <div class="vol-avatar">${vol.initials}</div>
+            <div>
+              <div class="vol-name">${vol.name}</div>
+              <div class="vol-street">${vol.street} · Muhtarlık onaylı</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" data-care-vol="${vol.name}">Destek İste</button>
         </div>
-        <div class="vol-street">${vol.street}</div>
-        <div class="vol-supports">${vol.supports.join(' · ')}</div>
-        <div class="vol-avail">${vol.availability}</div>
-        <div>
-          <button type="button" class="btn btn-outline btn-sm" data-care-vol="${vol.name}">Destek iste →</button>
+        <div class="vol-time">${vol.availability}</div>
+        <div class="vol-tags">
+          ${vol.supports.map((s) => `<span class="pill-tag">${s}</span>`).join('')}
         </div>
-      </div>
+      </article>
     `
     )
     .join('');
 }
 
 document.getElementById('streetFilters').addEventListener('click', (e) => {
-  const btn = e.target.closest('.tab-line-btn');
+  const btn = e.target.closest('.filter-chip');
   if (!btn) return;
-  document.querySelectorAll('#streetFilters .tab-line-btn').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('#streetFilters .filter-chip').forEach((b) => b.classList.remove('active'));
   btn.classList.add('active');
   state.streetFilter = btn.dataset.street;
   renderVolunteers();
@@ -298,6 +338,7 @@ document.querySelectorAll('.modal-backdrop').forEach((el) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllModals(); });
 
+// Adoption Matching
 const adoptStreetSelect = document.getElementById('adopterStreet');
 const adoptNeedSelect = document.getElementById('adopterNeed');
 const matchPreviewEl = document.getElementById('matchPreview');
@@ -318,39 +359,25 @@ function updateMatchPreview() {
   const matches = getRecommendedNeighbors(street, need);
 
   matchPreviewEl.innerHTML = `
-    <div class="mono" style="font-size: 11px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px;">Yakınındaki gönüllü komşular</div>
+    <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted);">Yakınındaki gönüllü komşular</div>
     ${matches
       .map(
         (m) => `
         <div class="match-row">
           <div>
             <strong>${m.name}</strong>
-            <div style="font-size: 12px; color: var(--muted);">${m.street} · ${m.supports.join(', ')}</div>
+            <div style="font-size: 11.5px; color: var(--muted);">${m.street} · ${m.availability}</div>
           </div>
-          <span class="mono" style="font-size: 11.5px; font-weight: 600;">${m.street === street ? '~120 m' : '~350 m'}</span>
+          <span class="pill-tag mono">${m.street === street ? '~120 m' : '~350 m'}</span>
         </div>
       `
       )
       .join('')}
-    <div style="font-size: 12px; margin-top: 8px; color: var(--muted);">
-      İlk muayene için Serdivan Pati Veteriner Kliniği otomatik tanımlanır.
-    </div>
   `;
 }
 
 adoptStreetSelect.addEventListener('change', updateMatchPreview);
 adoptNeedSelect.addEventListener('change', updateMatchPreview);
-
-function openAdoptModalFor(petId) {
-  const pet = state.pets.find((p) => p.id === petId);
-  if (!pet || pet.matched) return;
-  document.getElementById('adoptPetId').value = pet.id;
-  document.getElementById('adoptModalTitle').textContent = `${pet.name} için komşu eşleşmesi`;
-  adoptStreetSelect.value = state.heroStreet;
-  syncCustomSelect(adoptStreetSelect);
-  updateMatchPreview();
-  openModal('adoptModal');
-}
 
 petsGrid.addEventListener('click', (e) => {
   const favBtn = e.target.closest('[data-fav-id]');
@@ -358,7 +385,7 @@ petsGrid.addEventListener('click', (e) => {
     const id = favBtn.dataset.favId;
     if (state.favorites.has(id)) {
       state.favorites.delete(id);
-      showToast('Takipten çıkarıldı.');
+      showToast('Favorilerden çıkarıldı.');
     } else {
       state.favorites.add(id);
       showToast('Favorilere eklendi.');
@@ -368,7 +395,13 @@ petsGrid.addEventListener('click', (e) => {
   }
 
   const adoptBtn = e.target.closest('[data-adopt-id]');
-  if (adoptBtn) openAdoptModalFor(adoptBtn.dataset.adoptId);
+  if (!adoptBtn) return;
+  const pet = state.pets.find((p) => p.id === adoptBtn.dataset.adoptId);
+  if (!pet || pet.matched) return;
+  document.getElementById('adoptPetId').value = pet.id;
+  document.getElementById('adoptModalTitle').textContent = `${pet.name} için eşleşme`;
+  updateMatchPreview();
+  openModal('adoptModal');
 });
 
 document.getElementById('adoptForm').addEventListener('submit', (e) => {
@@ -381,19 +414,18 @@ document.getElementById('adoptForm').addEventListener('submit', (e) => {
 
   pet.matched = true;
   pet.matchInfo = { adopter: adopterName, street, neighbor: bestNeighbor.name };
+  state.matchedCount += 1;
 
   renderPets();
-  renderShowcase();
   renderCounters();
   closeAllModals();
   e.target.reset();
-  showToast(`${pet.name} için komşu eşleşmesi kaydedildi.`);
+  syncCustomSelect(adoptStreetSelect);
+  syncCustomSelect(adoptNeedSelect);
+  showToast(`${pet.name} için komşu eşleşmesi onaylandı.`);
 });
 
-document.getElementById('openVolunteerBtn').addEventListener('click', () => openModal('volunteerModal'));
-document.getElementById('heroVolunteerBtn').addEventListener('click', () => openModal('volunteerModal'));
-document.getElementById('navVolunteerBtn').addEventListener('click', () => openModal('volunteerModal'));
-
+// Volunteer Signup with Structured Day + Time Picker
 function formatSelectedDays(days) {
   if (days.length === 7) return 'Her gün';
   const weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
@@ -402,6 +434,10 @@ function formatSelectedDays(days) {
   if (days.length === 2 && weekend.every((d) => days.includes(d))) return 'Cmt, Paz';
   return days.join(', ');
 }
+
+document.getElementById('openVolunteerBtn').addEventListener('click', () => openModal('volunteerModal'));
+document.getElementById('topVolunteerBtn').addEventListener('click', () => openModal('volunteerModal'));
+document.getElementById('heroVolunteerBtn').addEventListener('click', () => openModal('volunteerModal'));
 
 document.getElementById('volunteerForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -421,19 +457,21 @@ document.getElementById('volunteerForm').addEventListener('submit', (e) => {
     return;
   }
 
+  const initials = name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
   const availability = `${formatSelectedDays(days)} · ${startTime}–${endTime}`;
-  state.volunteers.unshift({ id: Date.now(), name, street, supports, availability });
+  state.volunteers.unshift({ id: Date.now(), name, initials: initials || 'GK', street, supports, availability });
   state.volunteersCount += 1;
 
   renderVolunteers();
-  renderHeroStreet();
   renderCounters();
   closeAllModals();
   e.target.reset();
   syncCustomSelect(document.getElementById('volStreet'));
+  openModule('volunteers');
   showToast(`Hoş geldin ${name}, listeye eklendin.`);
 });
 
+// Care Request with Structured Date + Time Picker
 function setDefaultCareDate() {
   const careDateEl = document.getElementById('careDate');
   const today = new Date();
@@ -460,11 +498,11 @@ document.getElementById('careRequestForm').addEventListener('submit', (e) => {
   const dateVal = document.getElementById('careDate').value;
   const timeVal = document.getElementById('careTime').value;
   const [y, m, d] = dateVal.split('-');
-  const formatted = `${d}.${m}.${y} · ${timeVal}`;
   closeAllModals();
-  showToast(`${volName} adlı komşuna ${formatted} için bildirim gitti.`);
+  showToast(`${volName} adlı komşuna ${d}.${m}.${y} · ${timeVal} için bildirim gitti.`);
 });
 
+// Emergency SOS
 document.getElementById('sosForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const type = document.getElementById('sosType').value;
@@ -476,8 +514,8 @@ document.getElementById('sosForm').addEventListener('submit', (e) => {
   showToast('Nöbetçi kliniğe ve yakınındaki komşulara bildirim gitti.');
 });
 
-document.getElementById('openSurveyNavBtn').addEventListener('click', () => openModal('surveyModal'));
-document.getElementById('openSurveyFooterBtn').addEventListener('click', () => openModal('surveyModal'));
+// Feedback Modal
+document.getElementById('topSurveyBtn').addEventListener('click', () => openModal('surveyModal'));
 document.getElementById('surveyForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const comm = document.getElementById('surveyComm').value;
@@ -489,7 +527,7 @@ document.getElementById('surveyForm').addEventListener('submit', (e) => {
   }
 });
 
-// Custom Editorial Select Dropdowns (Replaces native OS <select>)
+// Custom Select Dropdowns
 const customSelectRegistry = new Map();
 
 function syncCustomSelect(selectEl) {
@@ -592,7 +630,5 @@ function initCustomSelects() {
 // Initial Render
 initCustomSelects();
 renderCounters();
-renderHeroStreet();
-renderShowcase();
 renderPets();
 renderVolunteers();
